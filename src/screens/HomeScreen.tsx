@@ -30,14 +30,6 @@ type FeedCard =
   | { type: 'summary'; member: FeedMember }
   | { type: 'insight'; text: string; interestLabel: string; count: number };
 
-const TAG_COLORS = [
-  { bg: '#00934E', text: 'white' },
-  { bg: '#FFA0A6', text: 'white' },
-  { bg: '#FAC63D', text: '#545454' },
-  { bg: '#FE6627', text: 'white' },
-  { bg: '#E7E0D3', text: '#545454' },
-];
-
 function getGreeting(): string {
   const hour = new Date().getHours();
   if (hour < 12) return 'Good morning';
@@ -295,27 +287,6 @@ export default function HomeScreen() {
           >
             {card.member.firstName} {card.member.lastName}
           </Text>
-          {(card.member.profileInterests?.length ?? 0) > 0 && (
-            <View style={styles.feedTags}>
-              {card.member.profileInterests.slice(0, 4).map((tag, ti) => {
-                const c = TAG_COLORS[ti % TAG_COLORS.length];
-                return (
-                  <View
-                    key={ti}
-                    style={[styles.feedTag, { backgroundColor: c.bg }]}
-                  >
-                    <Text
-                      style={[styles.feedTagText, { color: c.text }]}
-                      maxFontSizeMultiplier={typography.maxMultiplier}
-                      numberOfLines={1}
-                    >
-                      {tag}
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
-          )}
           {bioText ? (
             <Text
               style={styles.feedBioSnippet}
@@ -325,15 +296,6 @@ export default function HomeScreen() {
               {bioText}
             </Text>
           ) : null}
-          <View style={styles.cardCta}>
-            <Text
-              style={styles.cardCtaText}
-              maxFontSizeMultiplier={typography.maxMultiplier}
-            >
-              View profile
-            </Text>
-            <Feather name="chevron-right" size={14} color="#00934E" />
-          </View>
         </TouchableOpacity>
       );
     }
@@ -368,15 +330,6 @@ export default function HomeScreen() {
         >
           {card.answer}
         </Text>
-        <View style={styles.cardCta}>
-          <Text
-            style={styles.cardCtaText}
-            maxFontSizeMultiplier={typography.maxMultiplier}
-          >
-            View profile
-          </Text>
-          <Feather name="chevron-right" size={14} color="#00934E" />
-        </View>
       </TouchableOpacity>
     );
   }
@@ -702,22 +655,6 @@ const styles = StyleSheet.create({
     fontSize: typography.body,
     color: '#545454',
     lineHeight: 22,
-  },
-  feedTags: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginBottom: 10,
-  },
-  feedTag: {
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  feedTagText: {
-    fontFamily: 'Futura',
-    fontSize: typography.small,
-    fontWeight: '600',
   },
   feedBioSnippet: {
     fontFamily: 'Futura',
