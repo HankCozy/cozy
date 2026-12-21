@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Cozy Circle",
-    "slug": "CommunityProfileMobile",
+    "slug": "Cozy",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -154,8 +154,9 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "7ca36870-2af9-4a5e-9af4-97496763d08b"
+        "projectId": "5b6804f6-7f6d-493c-a865-469fc0d7f415"
       }
-    }
+    },
+    "owner": "h21241690t"
   }
 }
