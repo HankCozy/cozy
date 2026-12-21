@@ -18,6 +18,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { generateProfile, extractProfileTags, updateProfileSettings, fetchProfileFromServer, QuestionAnswer, getProfilePictureUrl } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import ProfileBadge from '../components/ProfileBadge';
+import LockedCard from '../components/LockedCard';
+import { UNLOCK_THRESHOLD } from '../constants/unlock';
 import { compressProfilePicture } from '../utils/imageCompression';
 import { API_BASE_URL } from '../config/api';
 
@@ -659,9 +661,9 @@ export default function ProfileScreen() {
             <Text style={styles.profileName}>{fullName}</Text>
 
             {/* Tags + Bio — only shown once profile is complete (6+ answers) */}
-            {totalAnswers < 6 ? (
-              <Text style={styles.profileIncompleteText}>
-                Answer {6 - totalAnswers} more question{6 - totalAnswers === 1 ? '' : 's'} to complete your profile
+            {totalAnswers < UNLOCK_THRESHOLD ? (
+              <Text style={styles.profileCommunityText} numberOfLines={1}>
+                Member of {auth.user?.community?.organization}
               </Text>
             ) : (
               <>
@@ -770,6 +772,7 @@ export default function ProfileScreen() {
             )}
           </View>
 
+
           {/* Quote Card */}
           {quoteText && (
             <View style={styles.quoteCard}>
@@ -804,6 +807,16 @@ export default function ProfileScreen() {
                   }
                 </>
               )}
+            </View>
+          )}
+
+          {totalAnswers < UNLOCK_THRESHOLD && (
+            <View style={{ marginTop: 0 }}>
+              <LockedCard
+                action="build your profile"
+                message="Share a bit about yourself and we'll create your community profile."
+                remaining={UNLOCK_THRESHOLD - totalAnswers}
+              />
             </View>
           )}
 
@@ -995,6 +1008,13 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: '#545454',
     marginBottom: 12,
+  },
+  profileCommunityText: {
+    fontSize: 15,
+    color: '#545454',
+    fontFamily: 'Futura',
+    textAlign: 'left',
+    marginBottom: 4,
   },
   profileIncompleteText: {
     fontSize: 15,

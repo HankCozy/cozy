@@ -15,6 +15,8 @@ import ScreenContainer from '../components/ScreenContainer';
 import { fetchProfileFromServer } from '../services/api';
 import { API_BASE_URL } from '../config/api';
 import { typography } from '../constants/typography';
+import LockedScreen from '../components/LockedScreen';
+import { UNLOCK_THRESHOLD } from '../constants/unlock';
 
 interface FeedMember {
   id: string;
@@ -149,7 +151,7 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [bannerVisible, setBannerVisible] = useState(true);
 
-  const isEligible = totalAnswers >= 6 || !!user?.profilePublished;
+  const isEligible = totalAnswers >= UNLOCK_THRESHOLD || !!user?.profilePublished;
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -157,7 +159,7 @@ export default function HomeScreen() {
       const keys = await AsyncStorage.getAllKeys();
       const count = keys.filter((k) => k.startsWith('answer_')).length;
       setTotalAnswers(count);
-      const eligible = count >= 6 || !!user?.profilePublished;
+      const eligible = count >= UNLOCK_THRESHOLD || !!user?.profilePublished;
 
       const fetches: Promise<void>[] = [];
 
@@ -206,7 +208,7 @@ export default function HomeScreen() {
   let bannerAction = () => {};
 
   if (!isEligible) {
-    const remaining = 6 - totalAnswers;
+    const remaining = UNLOCK_THRESHOLD - totalAnswers;
     bannerHeadline = `Answer ${remaining} more ${remaining === 1 ? 'question' : 'questions'} to unlock your profile`;
     bannerSub = "Share a bit about yourself and we'll create your community profile.";
     bannerCta = 'Answer a question';
@@ -334,6 +336,16 @@ export default function HomeScreen() {
     );
   }
 
+  if (!isEligible) {
+    return (
+      <LockedScreen
+        action="build your profile"
+        message="Share a bit about yourself and we'll create your community profile."
+        totalAnswers={totalAnswers}
+      />
+    );
+  }
+
   return (
     <ScreenContainer>
       <ScrollView
@@ -341,7 +353,8 @@ export default function HomeScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {/* Welcome Header */}
+        {/* Welcome Header — hidden while locked */}
+        {isEligible && (
         <View style={styles.header}>
           <Text
             style={styles.greeting}
@@ -360,9 +373,10 @@ export default function HomeScreen() {
             </Text>
           ) : null}
         </View>
+        )}
 
         {/* Next Step Banner */}
-        {bannerVisible && (
+        {bannerVisible && isEligible && (
           <View style={styles.banner}>
             <TouchableOpacity
               style={styles.bannerDismiss}
@@ -399,7 +413,8 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* Profile Progress Card */}
+        {/* Profile Progress Card — hidden while locked (LockedCard covers it) */}
+        {isEligible && (
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <Text
@@ -430,7 +445,7 @@ export default function HomeScreen() {
             maxFontSizeMultiplier={typography.maxMultiplier}
           >
             {totalAnswers} of 15 questions answered
-            {totalAnswers < 6 ? `  ·  ${6 - totalAnswers} more to unlock` : ''}
+            {totalAnswers < UNLOCK_THRESHOLD ? `  ·  ${UNLOCK_THRESHOLD - totalAnswers} more to unlock` : ''}
           </Text>
           {bioSnippet ? (
             <Text
@@ -455,6 +470,7 @@ export default function HomeScreen() {
             <Feather name="chevron-right" size={14} color="#00934E" />
           </TouchableOpacity>
         </View>
+        )}
 
         {/* Community Feed */}
         {isEligible && (

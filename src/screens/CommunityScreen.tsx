@@ -15,6 +15,8 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { Feather } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../contexts/AuthContext';
+import LockedScreen from '../components/LockedScreen';
+import { UNLOCK_THRESHOLD } from '../constants/unlock';
 import CircleBubbleChart, { CIRCLE_COLORS } from '../components/CircleBubbleChart';
 import { API_BASE_URL } from '../config/api';
 
@@ -127,22 +129,13 @@ export default function CommunityScreen() {
     );
   }
 
-  if (totalAnswers < 6 && !user?.profilePublished) {
+  if (totalAnswers < UNLOCK_THRESHOLD && !user?.profilePublished) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.header}>
-          <Text style={styles.headerSubtitle} maxFontSizeMultiplier={1.2}>You belong to:</Text>
-          <Text style={styles.headerTitle} maxFontSizeMultiplier={1.2} numberOfLines={2} adjustsFontSizeToFit>{user?.community?.organization}</Text>
-        </View>
-        <View style={styles.centerState}>
-          <View style={styles.lockContent}>
-            <Feather name="lock" size={32} color="#BE9B51" />
-            <Text style={styles.lockText}>
-              Answer {6 - totalAnswers} more questions to unlock your circles
-            </Text>
-          </View>
-        </View>
-      </SafeAreaView>
+      <LockedScreen
+        action="unlock your circles"
+        message="We'll find the people in your community who share your interests."
+        totalAnswers={totalAnswers}
+      />
     );
   }
 
@@ -273,11 +266,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     paddingTop: 60,
     paddingHorizontal: 32,
-  },
-  lockContent: {
-    alignItems: 'center',
-    gap: 16,
-    marginTop: 120,
   },
   circlesSection: {
     marginTop: 24,
