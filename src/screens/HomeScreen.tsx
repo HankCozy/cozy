@@ -15,6 +15,8 @@ import ScreenContainer from '../components/ScreenContainer';
 import { fetchProfileFromServer } from '../services/api';
 import { API_BASE_URL } from '../config/api';
 import { typography } from '../constants/typography';
+import LockedScreen from '../components/LockedScreen';
+import { UNLOCK_THRESHOLD } from '../constants/unlock';
 
 interface FeedMember {
   id: string;
@@ -29,14 +31,6 @@ type FeedCard =
   | { type: 'answer'; member: FeedMember; question: string; answer: string }
   | { type: 'summary'; member: FeedMember }
   | { type: 'insight'; text: string; interestLabel: string; count: number };
-
-const TAG_COLORS = [
-  { bg: '#00934E', text: 'white' },
-  { bg: '#FFA0A6', text: 'white' },
-  { bg: '#FAC63D', text: '#545454' },
-  { bg: '#FE6627', text: 'white' },
-  { bg: '#E7E0D3', text: '#545454' },
-];
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -157,7 +151,7 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [bannerVisible, setBannerVisible] = useState(true);
 
-  const isEligible = totalAnswers >= 6 || !!user?.profilePublished;
+  const isEligible = totalAnswers >= UNLOCK_THRESHOLD || !!user?.profilePublished;
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -165,7 +159,7 @@ export default function HomeScreen() {
       const keys = await AsyncStorage.getAllKeys();
       const count = keys.filter((k) => k.startsWith('answer_')).length;
       setTotalAnswers(count);
-      const eligible = count >= 6 || !!user?.profilePublished;
+      const eligible = count >= UNLOCK_THRESHOLD || !!user?.profilePublished;
 
       const fetches: Promise<void>[] = [];
 
@@ -214,7 +208,7 @@ export default function HomeScreen() {
   let bannerAction = () => {};
 
   if (!isEligible) {
-    const remaining = 6 - totalAnswers;
+    const remaining = UNLOCK_THRESHOLD - totalAnswers;
     bannerHeadline = `Answer ${remaining} more ${remaining === 1 ? 'question' : 'questions'} to unlock your profile`;
     bannerSub = "Share a bit about yourself and we'll create your community profile.";
     bannerCta = 'Answer a question';
@@ -295,27 +289,6 @@ export default function HomeScreen() {
           >
             {card.member.firstName} {card.member.lastName}
           </Text>
-          {(card.member.profileInterests?.length ?? 0) > 0 && (
-            <View style={styles.feedTags}>
-              {card.member.profileInterests.slice(0, 4).map((tag, ti) => {
-                const c = TAG_COLORS[ti % TAG_COLORS.length];
-                return (
-                  <View
-                    key={ti}
-                    style={[styles.feedTag, { backgroundColor: c.bg }]}
-                  >
-                    <Text
-                      style={[styles.feedTagText, { color: c.text }]}
-                      maxFontSizeMultiplier={typography.maxMultiplier}
-                      numberOfLines={1}
-                    >
-                      {tag}
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
-          )}
           {bioText ? (
             <Text
               style={styles.feedBioSnippet}
@@ -325,15 +298,6 @@ export default function HomeScreen() {
               {bioText}
             </Text>
           ) : null}
-          <View style={styles.cardCta}>
-            <Text
-              style={styles.cardCtaText}
-              maxFontSizeMultiplier={typography.maxMultiplier}
-            >
-              View profile
-            </Text>
-            <Feather name="chevron-right" size={14} color="#00934E" />
-          </View>
         </TouchableOpacity>
       );
     }
@@ -368,16 +332,17 @@ export default function HomeScreen() {
         >
           {card.answer}
         </Text>
-        <View style={styles.cardCta}>
-          <Text
-            style={styles.cardCtaText}
-            maxFontSizeMultiplier={typography.maxMultiplier}
-          >
-            View profile
-          </Text>
-          <Feather name="chevron-right" size={14} color="#00934E" />
-        </View>
       </TouchableOpacity>
+    );
+  }
+
+  if (!isEligible) {
+    return (
+      <LockedScreen
+        action="build your profile"
+        message="Share a bit about yourself and we'll create your community profile."
+        totalAnswers={totalAnswers}
+      />
     );
   }
 
@@ -388,7 +353,8 @@ export default function HomeScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {/* Welcome Header */}
+        {/* Welcome Header — hidden while locked */}
+        {isEligible && (
         <View style={styles.header}>
           <Text
             style={styles.greeting}
@@ -407,9 +373,10 @@ export default function HomeScreen() {
             </Text>
           ) : null}
         </View>
+        )}
 
         {/* Next Step Banner */}
-        {bannerVisible && (
+        {bannerVisible && isEligible && (
           <View style={styles.banner}>
             <TouchableOpacity
               style={styles.bannerDismiss}
@@ -446,7 +413,8 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* Profile Progress Card */}
+        {/* Profile Progress Card — hidden while locked (LockedCard covers it) */}
+        {isEligible && (
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <Text
@@ -477,7 +445,7 @@ export default function HomeScreen() {
             maxFontSizeMultiplier={typography.maxMultiplier}
           >
             {totalAnswers} of 15 questions answered
-            {totalAnswers < 6 ? `  ·  ${6 - totalAnswers} more to unlock` : ''}
+            {totalAnswers < UNLOCK_THRESHOLD ? `  ·  ${UNLOCK_THRESHOLD - totalAnswers} more to unlock` : ''}
           </Text>
           {bioSnippet ? (
             <Text
@@ -502,6 +470,7 @@ export default function HomeScreen() {
             <Feather name="chevron-right" size={14} color="#00934E" />
           </TouchableOpacity>
         </View>
+        )}
 
         {/* Community Feed */}
         {isEligible && (
@@ -702,22 +671,6 @@ const styles = StyleSheet.create({
     fontSize: typography.body,
     color: '#545454',
     lineHeight: 22,
-  },
-  feedTags: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginBottom: 10,
-  },
-  feedTag: {
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  feedTagText: {
-    fontFamily: 'Futura',
-    fontSize: typography.small,
-    fontWeight: '600',
   },
   feedBioSnippet: {
     fontFamily: 'Futura',

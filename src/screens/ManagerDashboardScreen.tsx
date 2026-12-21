@@ -16,6 +16,7 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
 import { API_BASE_URL } from '../config/api';
+import { UNLOCK_THRESHOLD } from '../constants/unlock';
 
 const COMMUNITY_INFO_LIMIT = 500;
 
@@ -238,7 +239,7 @@ export default function ManagerDashboardScreen() {
                   <View style={styles.progressSection}>
                     <View style={styles.progressInfo}>
                       <Text style={styles.progressText}>
-                        {member.questionsAnswered}/4 questions answered
+                        {member.questionsAnswered}/{UNLOCK_THRESHOLD} questions answered
                       </Text>
                       <Text style={styles.progressPercentage}>
                         {member.completionPercentage}%

@@ -58,7 +58,7 @@ const createSlides = (communityName: string): OnboardingSlide[] => [
   },
   {
     id: '5',
-    body: "To get started, let's chat through a few friendly questions.\n\nNothing serious, nothing boring.",
+    body: "To get started, let's chat through six friendly questions to unlock your circles.\n\nNothing serious, nothing boring.",
     showButton: true,
     buttonText: 'Get started',
   },

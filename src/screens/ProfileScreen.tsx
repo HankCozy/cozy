@@ -18,6 +18,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { generateProfile, extractProfileTags, updateProfileSettings, fetchProfileFromServer, QuestionAnswer, getProfilePictureUrl } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import ProfileBadge from '../components/ProfileBadge';
+import LockedCard from '../components/LockedCard';
+import { UNLOCK_THRESHOLD } from '../constants/unlock';
 import { compressProfilePicture } from '../utils/imageCompression';
 import { API_BASE_URL } from '../config/api';
 
@@ -234,9 +236,9 @@ export default function ProfileScreen() {
     }, [auth.user?.id, token])
   );
 
-  // Auto-generate short snippet when profile reaches 6 answers and has no summary yet
+  // Auto-generate short snippet when profile reaches UNLOCK_THRESHOLD answers and has no summary yet
   React.useEffect(() => {
-    if (loading || totalAnswers < 6 || profileSummary || generatingSummary || !token) return;
+    if (loading || totalAnswers < UNLOCK_THRESHOLD || profileSummary || generatingSummary || !token) return;
     const answersWithT = answers.filter((a) => a.transcript && a.transcript.trim().length > 0);
     if (answersWithT.length === 0) return;
 
@@ -283,7 +285,7 @@ export default function ProfileScreen() {
 
   // "Write full profile" — user-initiated long-form narrative generation
   const handleGenerateSummary = async () => {
-    if (totalAnswers < 6) return;
+    if (totalAnswers < UNLOCK_THRESHOLD) return;
     const answersWithT = answers.filter((a) => a.transcript && a.transcript.trim().length > 0);
     if (answersWithT.length === 0) {
       Alert.alert('No Transcripts', 'Record and transcribe some answers before generating a bio.');
@@ -658,10 +660,10 @@ export default function ProfileScreen() {
           <View style={styles.profileCard}>
             <Text style={styles.profileName}>{fullName}</Text>
 
-            {/* Tags + Bio — only shown once profile is complete (6+ answers) */}
-            {totalAnswers < 6 ? (
-              <Text style={styles.profileIncompleteText}>
-                Answer {6 - totalAnswers} more question{6 - totalAnswers === 1 ? '' : 's'} to complete your profile
+            {/* Tags + Bio — only shown once profile is complete (UNLOCK_THRESHOLD+ answers) */}
+            {totalAnswers < UNLOCK_THRESHOLD ? (
+              <Text style={styles.profileCommunityText} numberOfLines={1}>
+                Member of {auth.user?.community?.organization}
               </Text>
             ) : (
               <>
@@ -770,6 +772,7 @@ export default function ProfileScreen() {
             )}
           </View>
 
+
           {/* Quote Card */}
           {quoteText && (
             <View style={styles.quoteCard}>
@@ -804,6 +807,16 @@ export default function ProfileScreen() {
                   }
                 </>
               )}
+            </View>
+          )}
+
+          {totalAnswers < UNLOCK_THRESHOLD && (
+            <View style={{ marginTop: 0 }}>
+              <LockedCard
+                action="build your profile"
+                message="Share a bit about yourself and we'll create your community profile."
+                remaining={UNLOCK_THRESHOLD - totalAnswers}
+              />
             </View>
           )}
 
@@ -995,6 +1008,13 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: '#545454',
     marginBottom: 12,
+  },
+  profileCommunityText: {
+    fontSize: 15,
+    color: '#545454',
+    fontFamily: 'Futura',
+    textAlign: 'left',
+    marginBottom: 4,
   },
   profileIncompleteText: {
     fontSize: 15,

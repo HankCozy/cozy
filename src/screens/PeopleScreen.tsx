@@ -14,6 +14,8 @@ import { Feather } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../contexts/AuthContext';
 import ProfileBadge from '../components/ProfileBadge';
+import LockedScreen from '../components/LockedScreen';
+import { UNLOCK_THRESHOLD } from '../constants/unlock';
 import { getProfilePictureUrl } from '../services/api';
 import { API_BASE_URL } from '../config/api';
 
@@ -124,7 +126,7 @@ export default function PeopleScreen({ navigation }: any) {
   const [eligibleCount, setEligibleCount] = useState(0);
   const [bioExpanded, setBioExpanded] = useState(false);
 
-  const isEligible = totalAnswers >= 6 || !!user?.profilePublished;
+  const isEligible = totalAnswers >= UNLOCK_THRESHOLD || !!user?.profilePublished;
 
   const fetchMembers = useCallback(async () => {
     try {
@@ -206,7 +208,7 @@ export default function PeopleScreen({ navigation }: any) {
         setTotalAnswers(count);
 
         fetchMembers();
-        if (count >= 6 || user?.profilePublished) {
+        if (count >= UNLOCK_THRESHOLD || user?.profilePublished) {
           fetchMatch();
         } else {
           setMatchLoading(false);
@@ -243,6 +245,16 @@ export default function PeopleScreen({ navigation }: any) {
   const matchFirstName = match?.firstName || '';
   const matchFullName = [match?.firstName, match?.lastName].filter(Boolean).join(' ');
 
+  if (!isEligible) {
+    return (
+      <LockedScreen
+        action="unlock the directory"
+        message="See who's in your community and who you might click with."
+        totalAnswers={totalAnswers}
+      />
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView
@@ -269,16 +281,7 @@ export default function PeopleScreen({ navigation }: any) {
           </View>
         ) : null}
 
-        {/* Gate: incomplete profile */}
-        {!isEligible ? (
-          <View style={styles.gateCard}>
-            <Feather name="lock" size={28} color="#BE9B51" />
-            <Text style={styles.gateText}>
-              Answer {6 - totalAnswers} more question{6 - totalAnswers !== 1 ? 's' : ''} to unlock the directory and your match
-            </Text>
-          </View>
-        ) : (
-          <>
+        <>
             {/* Members Section */}
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionLabel}>Members</Text>
@@ -418,8 +421,7 @@ export default function PeopleScreen({ navigation }: any) {
                 </TouchableOpacity>
               </>
             )}
-          </>
-        )}
+        </>
 
         {/* Your Circles */}
         <TouchableOpacity
@@ -500,21 +502,6 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   // Gate card
-  gateCard: {
-    backgroundColor: 'white',
-    borderRadius: 20,
-    padding: 28,
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 20,
-  },
-  gateText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#545454',
-    textAlign: 'center',
-    fontFamily: 'Futura',
-  },
   // Section headers
   sectionHeader: {
     flexDirection: 'row',
