@@ -16,6 +16,7 @@ import { useAuth } from '../contexts/AuthContext';
 import ProfileBadge from '../components/ProfileBadge';
 import { getProfilePictureUrl } from '../services/api';
 import { API_BASE_URL } from '../config/api';
+import { UNLOCK_THRESHOLD } from '../constants/unlock';
 
 const SEEN_KEY = 'intersections_seen_ids';
 const MAX_SEEN = 40;
@@ -161,7 +162,7 @@ export default function SpotlightScreen() {
         const count = keys.filter((k) => k.startsWith('answer_')).length;
         setTotalAnswers(count);
 
-        if (count >= 6 || auth.user?.profilePublished) {
+        if (count >= UNLOCK_THRESHOLD || auth.user?.profilePublished) {
           await fetchMatch();
         }
         setLoading(false);
@@ -219,14 +220,14 @@ export default function SpotlightScreen() {
     );
   }
 
-  if (totalAnswers < 6 && !auth.user?.profilePublished) {
+  if (totalAnswers < UNLOCK_THRESHOLD && !auth.user?.profilePublished) {
     return (
       <SafeAreaView style={styles.container}>
         <Header />
         <View style={styles.centerState}>
           <Feather name="lock" size={32} color="#BE9B51" />
           <Text style={styles.stateText}>
-            Answer {6 - totalAnswers} more questions to unlock Intersections
+            Answer {UNLOCK_THRESHOLD - totalAnswers} more {UNLOCK_THRESHOLD - totalAnswers === 1 ? 'question' : 'questions'} to unlock Intersections
           </Text>
         </View>
       </SafeAreaView>

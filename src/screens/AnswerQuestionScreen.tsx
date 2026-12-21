@@ -28,6 +28,7 @@ import Waveform from '../components/Waveform';
 import CategoriesIcon from '../components/CategoriesIcon';
 import { transcribeAudio, saveAnswers } from '../services/api';
 import { SECTION_BOUNDARIES } from './SectionQuestionsScreen';
+import { UNLOCK_THRESHOLD } from '../constants/unlock';
 
 // Helper to determine which section a question belongs to
 // Onboarding uses a 10-question set: 0-3 intro_identity, 4-8 interests, 9 community
@@ -245,8 +246,8 @@ export default function AnswerQuestionScreen() {
         saveAnswers(answers, auth.token); // intentionally not awaited
       }
 
-      // When the user hits exactly 6 answers, send them to Profile regardless of flow
-      if (newTotal === 6) {
+      // When the user hits exactly UNLOCK_THRESHOLD answers, send them to Profile regardless of flow
+      if (newTotal === UNLOCK_THRESHOLD) {
         if (isFirstTimeOnboarding) {
           await AsyncStorage.setItem('onboarding_completed', 'true');
         }
@@ -254,7 +255,7 @@ export default function AnswerQuestionScreen() {
         return;
       }
 
-      // Graduate to main app at 2 answers during onboarding (before reaching 6)
+      // Graduate to main app at 2 answers during onboarding (before reaching UNLOCK_THRESHOLD)
       const GRADUATION_THRESHOLD = 2;
       if (isFirstTimeOnboarding && newTotal >= GRADUATION_THRESHOLD) {
         await AsyncStorage.setItem('onboarding_completed', 'true');
@@ -344,10 +345,10 @@ export default function AnswerQuestionScreen() {
         >
           <Feather name={isFirstTimeOnboarding ? 'x' : 'arrow-left'} size={24} color="#545454" />
         </TouchableOpacity>
-        {totalAnswers > 0 && totalAnswers < 6 && (
+        {totalAnswers > 0 && totalAnswers < UNLOCK_THRESHOLD && (
           <View style={styles.strengthIndicatorContainer}>
             <Text style={styles.questionCounter} maxFontSizeMultiplier={1.3}>
-              Answer {6 - totalAnswers} more questions to unlock your circles
+              Answer {UNLOCK_THRESHOLD - totalAnswers} more {UNLOCK_THRESHOLD - totalAnswers === 1 ? 'question' : 'questions'} to unlock your circles
             </Text>
           </View>
         )}

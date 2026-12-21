@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Image, StyleSheet } from 'react-native';
+import { UNLOCK_THRESHOLD } from '../constants/unlock';
 
 const DEFAULT_PROFILE = require('../../assets/default_profile.png');
 
@@ -13,7 +14,7 @@ interface ProfileBadgeProps {
 
 const getBadgeColor = (totalAnswers: number): string => {
   if (totalAnswers === 0) return '#DC2626'; // Red
-  if (totalAnswers < 4) return '#F59E0B'; // Amber
+  if (totalAnswers < UNLOCK_THRESHOLD) return '#F59E0B'; // Amber
   return '#10B981'; // Green
 };
 

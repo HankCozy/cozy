@@ -236,9 +236,9 @@ export default function ProfileScreen() {
     }, [auth.user?.id, token])
   );
 
-  // Auto-generate short snippet when profile reaches 6 answers and has no summary yet
+  // Auto-generate short snippet when profile reaches UNLOCK_THRESHOLD answers and has no summary yet
   React.useEffect(() => {
-    if (loading || totalAnswers < 6 || profileSummary || generatingSummary || !token) return;
+    if (loading || totalAnswers < UNLOCK_THRESHOLD || profileSummary || generatingSummary || !token) return;
     const answersWithT = answers.filter((a) => a.transcript && a.transcript.trim().length > 0);
     if (answersWithT.length === 0) return;
 
@@ -285,7 +285,7 @@ export default function ProfileScreen() {
 
   // "Write full profile" — user-initiated long-form narrative generation
   const handleGenerateSummary = async () => {
-    if (totalAnswers < 6) return;
+    if (totalAnswers < UNLOCK_THRESHOLD) return;
     const answersWithT = answers.filter((a) => a.transcript && a.transcript.trim().length > 0);
     if (answersWithT.length === 0) {
       Alert.alert('No Transcripts', 'Record and transcribe some answers before generating a bio.');
@@ -660,7 +660,7 @@ export default function ProfileScreen() {
           <View style={styles.profileCard}>
             <Text style={styles.profileName}>{fullName}</Text>
 
-            {/* Tags + Bio — only shown once profile is complete (6+ answers) */}
+            {/* Tags + Bio — only shown once profile is complete (UNLOCK_THRESHOLD+ answers) */}
             {totalAnswers < UNLOCK_THRESHOLD ? (
               <Text style={styles.profileCommunityText} numberOfLines={1}>
                 Member of {auth.user?.community?.organization}
